@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chill App · Performance Report · Jan–May 2026 — APPSTAIRS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap');
+
+  :root{
+    --ink:#0a0a0a; --paper:#ffffff; --mut:#6b6b6b; --soft:#9a9a9a;
+    --line:#e6e6e6; --line2:#1f1f1f;
+    --g0:#0a0a0a; --g1:#3a3a3a; --g2:#6e6e6e; --g3:#9e9e9e; --g4:#c9c9c9; --g5:#e3e3e3;
+    --grid:#ededed;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:'Archivo',-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.55;
+    -webkit-font-smoothing:antialiased}
+
+  /* ============ BLACK TOP BAND ============ */
+  .band{background:var(--ink);color:#fff;padding:0 0 64px}
+  .topbar{max-width:1180px;margin:0 auto;padding:26px 30px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+  .brand{display:flex;align-items:center;gap:16px}
+  .brand .mark{width:54px;height:54px;background:#fff;color:#0a0a0a;display:grid;place-items:center;
+    font-weight:900;font-size:30px;letter-spacing:-1px}
+  .brand .name{font-weight:800;font-size:24px;letter-spacing:.06em;line-height:1}
+  .brand .tag{font-size:10.5px;letter-spacing:.32em;color:var(--g3);text-transform:uppercase;margin-top:6px}
+  .docmeta{text-align:right;font-size:11px;letter-spacing:.22em;text-transform:uppercase;line-height:1.9}
+  .docmeta .t1{color:#fff;font-weight:700}
+  .docmeta .t2,.docmeta .t3{color:var(--g3)}
+  .rule{height:2px;background:#fff;max-width:1180px;margin:0 auto}
+
+  .hero{max-width:1180px;margin:0 auto;padding:64px 30px 0}
+  .kicker-box{display:inline-block;border:1px solid #555;color:#fff;
+    font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;
+    padding:8px 16px}
+  .hero h1{font-size:74px;font-weight:900;letter-spacing:-.02em;line-height:.98;margin:34px 0 0}
+  .hero h1 .sub{display:block;color:var(--g2);font-weight:900}
+  .hero .intro{color:var(--g3);font-size:17px;max-width:760px;margin:26px 0 0;line-height:1.65}
+
+  /* ============ WHITE BODY ============ */
+  .wrap{max-width:1180px;margin:0 auto;padding:0 30px 90px}
+  .section{padding:54px 0;border-top:1px solid var(--line)}
+  .section:first-child{border-top:none}
+  .kicker{display:inline-block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+    font-weight:800;color:var(--ink);padding-bottom:8px;border-bottom:3px solid var(--ink);margin-bottom:26px}
+  .sec-h{font-size:34px;font-weight:900;letter-spacing:-.02em;margin:0 0 8px;line-height:1.05}
+  .sec-sub{color:var(--mut);font-size:15px;max-width:860px;margin:0 0 26px}
+
+  .lead{font-size:19px;line-height:1.75;color:#1a1a1a;max-width:980px}
+  .lead b{font-weight:800;color:#000}
+
+  .grid{display:grid;gap:18px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:900px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:52px}}
+  @media(max-width:560px){.g4,.g3,.g2{grid-template-columns:1fr}.hero h1{font-size:40px}}
+
+  /* KPI */
+  .kpi{border:1px solid var(--line);padding:22px 20px;background:#fff}
+  .kpi .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
+  .kpi .val{font-size:38px;font-weight:900;letter-spacing:-.02em;margin:10px 0 2px;line-height:1}
+  .kpi .vsub{font-size:12.5px;color:var(--soft)}
+  .kpi .pill{display:inline-block;margin-top:12px}
+
+  /* monochrome status pills */
+  .pill{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:2px}
+  .p-solid{background:var(--ink);color:#fff}
+  .p-mid{background:var(--g5);color:var(--ink)}
+  .p-out{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+
+  /* highlight cards */
+  .hl{border:1px solid var(--line);padding:22px 24px;background:#fff}
+  .hl.win{border-left:5px solid var(--ink)}
+  .hl.risk{border-left:5px solid var(--g3)}
+  .hl .ht{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--mut)}
+  .hl p{margin:12px 0 0;font-size:15px;color:#222;line-height:1.6}
+  .hl p b{color:#000;font-weight:800}
+
+  /* chart panel */
+  .panel{border:1px solid var(--line);padding:20px}
+  .panel .ptitle{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:14px}
+  .chartbox{position:relative;height:300px}
+  .chartbox.sm{height:250px}
+  .chartbox.tall{height:380px}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  thead th{background:var(--ink);color:#fff;text-align:left;padding:12px 14px;
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+  thead th.num{text-align:right}
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafafa}
+  .tbl{border:1px solid var(--line)}
+
+  /* callout */
+  .callout{border-left:4px solid var(--ink);background:#f6f6f6;padding:16px 20px;margin-top:18px;
+    font-size:14.5px;color:#222;line-height:1.6}
+  .callout b{color:#000}
+  .callout em{color:#555;font-style:italic}
+
+  /* insights */
+  .insight{display:flex;gap:18px;padding:20px 0;border-bottom:1px solid var(--line)}
+  .insight:last-child{border-bottom:none}
+  .inum{flex:0 0 38px;height:38px;background:var(--ink);color:#fff;font-weight:900;
+    display:grid;place-items:center;font-size:16px}
+  .insight h4{margin:4px 0 5px;font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .insight p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.6}
+
+  /* matrix */
+  .matrix{display:grid;grid-template-columns:130px 1fr 1fr;border:1px solid var(--line);margin-bottom:22px}
+  .matrix>div{padding:16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.5}
+  .matrix .hd{background:var(--ink);color:#fff;font-weight:700;text-align:center;
+    font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+  .matrix .rh{background:#f6f6f6;font-weight:800;display:grid;align-items:center}
+  .matrix b{font-weight:800;color:#000}
+
+  /* priority cards */
+  .prio{border:1px solid var(--line);padding:22px;border-top:4px solid var(--ink)}
+  .prio .pn{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:800}
+  .prio h4{margin:12px 0 8px;font-size:18px;font-weight:800}
+  .prio p{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
+
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--ink);color:var(--soft);font-size:12px;line-height:1.7}
+  .foot b{color:var(--mut)}
+  code{background:#f0f0f0;padding:1px 6px;font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- ===================== BLACK BAND ===================== -->
+<div class="band">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">A</div>
+      <div>
+        <div class="name">APPSTAIRS</div>
+        <div class="tag">Elevate Your Digital Presence</div>
+      </div>
+    </div>
+    <div class="docmeta">
+      <div class="t1">Chill App</div>
+      <div class="t2">Performance Report</div>
+      <div class="t3">Jan 1 – May 31, 2026</div>
+    </div>
+  </div>
+  <div class="rule"></div>
+
+  <div class="hero">
+    <span class="kicker-box">Five-Month Report · 151 Days · Jan 1 – May 31, 2026</span>
+    <h1>Performance Report<span class="sub">Jan–May 2026</span></h1>
+    <p class="intro">A consolidated read of Google Analytics 4 and Firebase performance for the Chill app and Chill carservice, covering the five-month window January–May 2026. Product engagement, acquisition, orders and app health across the UAE market.</p>
+  </div>
+</div>
+
+<!-- ===================== WHITE BODY ===================== -->
+<div class="wrap">
+
+  <!-- 00 EXECUTIVE OVERVIEW -->
+  <section class="section">
+    <span class="kicker">00 · Executive Overview</span>
+    <div class="sec-h">The headline</div>
+    <p class="lead">Over five months, Chillapp drew <b>35,180 active users</b> and <b>18,818 new users</b>, who generated <b>9.9M events</b> and <b>363K engaged sessions</b> at a healthy <b>63.8% engagement rate</b> and a strong <b>12m 25s</b> average engagement time. The app converts meaningfully: <b>8,427 users placed 28,847 orders</b> — roughly <b>24% of active users</b> ordered, at ~3.4 orders each — and notably, <b>established (returning) users place ~93% of those orders</b>, while new users barely convert. The two structural concerns are <b>retention</b> (only 13.2% of a cohort returns in week 1) and the fact that <b>web brings a third of new users but almost no engagement or orders</b>.</p>
+
+    <div class="callout"><b>Note — order frequency is low for the category.</b> 3.4 orders over five months is only ~0.7 per user per month. For a car-wash service a customer could realistically use 2–3 times a month (≈10–15 orders over the period), that is well below potential — even established users reach just 3.71. So repeat behaviour exists, but <b>frequency is the real upside</b>: re-order reminders, subscriptions or scheduled-wash plans could lift orders per user substantially.</div>
+
+    <div class="grid g2" style="margin-top:26px">
+      <div class="hl win">
+        <div class="ht">▲ Key win</div>
+        <p><b>Deep, sticky engagement on mobile.</b> iOS and Android users average 8–46 minutes per active user and 8–21 sessions each. Mobile does the heavy lifting — iOS alone is ~86% of active users and <b>90.8% of all key events</b>.</p>
+      </div>
+      <div class="hl risk">
+        <div class="ht">▼ Key concern</div>
+        <p><b>Activation — not retention — is the real gap.</b> Week-1 retention (13.2%) is around the app norm and week-5 (7.6%) beats the day-30 benchmark. The standout problem is the <b>29,531-strong "installed but never ordered" pool (+20.4%)</b>: users who never reach a first order — an activation gap, not an acquisition one.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 KEY METRICS -->
+  <section class="section">
+    <span class="kicker">01 · Key Metrics</span>
+    <div class="sec-h">Five-month totals at a glance</div>
+    <div class="grid g4">
+      <div class="kpi"><div class="lab">Active users</div><div class="val">35,180</div><div class="vsub">unique, Jan–May</div><span class="pill p-mid">86% iOS</span></div>
+      <div class="kpi"><div class="lab">New users</div><div class="val">18,818</div><div class="vsub">53% of active base</div><span class="pill p-mid">33% via web</span></div>
+      <div class="kpi"><div class="lab">Engagement rate</div><div class="val">63.8%</div><div class="vsub">engaged / total sessions</div><span class="pill p-solid">healthy</span></div>
+      <div class="kpi"><div class="lab">Avg engagement</div><div class="val">12m 25s</div><div class="vsub">per active user</div><span class="pill p-solid">strong</span></div>
+      <div class="kpi"><div class="lab">Engaged sessions</div><div class="val">363,404</div><div class="vsub">10.3 per active user</div><span class="pill p-solid">high frequency</span></div>
+      <div class="kpi"><div class="lab">Total events</div><div class="val">9.92M</div><div class="vsub">incl. 4.4M impressions</div><span class="pill p-mid">—</span></div>
+      <div class="kpi"><div class="lab">Orders placed</div><div class="val">28,847</div><div class="vsub">by 8,427 users · 3.4 each</div><span class="pill p-solid">~24% convert</span></div>
+      <div class="kpi"><div class="lab">Orders by established users</div><div class="val">92.7%</div><div class="vsub">26,735 of 28,847 — new users just 7.3%</div><span class="pill p-mid">repeat-driven</span></div>
+    </div>
+    <div class="callout"><b>Who places the orders? Established (returning) users — overwhelmingly.</b> They account for <b>26,735 of 28,847 orders (92.7%)</b>; new users place just 2,112 (7.3%). Established users also order far more often — <b>3.71 orders each vs 1.16</b> for new users. The first order rarely happens on day one; value compounds only after a user returns — which is why activation, not acquisition, is the real ceiling on growth.</div>
+  </section>
+
+  <!-- 02 METRICS DASHBOARD -->
+  <section class="section">
+    <span class="kicker">02 · Metrics Dashboard</span>
+    <div class="sec-h">Status against expectation</div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Metric</th><th class="num">Value (Jan–May)</th><th>Benchmark / context</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Active users</td><td class="num">35,180</td><td>Strong base for a single-market app</td><td><span class="pill p-solid">On track</span></td></tr>
+          <tr><td>Engagement rate</td><td class="num">63.8%</td><td>Above the ~55% mobile norm</td><td><span class="pill p-solid">On track</span></td></tr>
+          <tr><td>Avg engagement time / user</td><td class="num">12m 25s</td><td>Well above typical app sessions</td><td><span class="pill p-solid">On track</span></td></tr>
+          <tr><td>Order conversion (active→order)</td><td class="num">~24.0%</td><td>8,427 of 35,180 active users</td><td><span class="pill p-solid">On track</span></td></tr>
+          <tr><td>Week-5 retention</td><td class="num">7.6%</td><td>Above the ~2–4% day-30 norm</td><td><span class="pill p-solid">On track</span></td></tr>
+          <tr><td>iOS crash-free users</td><td class="num">99.9%</td><td>Excellent (−0.1% MoM)</td><td><span class="pill p-solid">On track</span></td></tr>
+          <tr><td>Carservice crash-free users</td><td class="num">98.5%</td><td>Acceptable but −1.4% MoM</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 03 PLATFORM MIX -->
+  <section class="section">
+    <span class="kicker">03 · Platform Mix</span>
+    <div class="sec-h">Web acquires, mobile engages</div>
+    <p class="sec-sub">New users split fairly evenly between iOS and web, but the <em>quality</em> diverges sharply. iOS/Android sessions run for minutes with many sessions per user; web sessions last ~19 seconds at one session per user — a landing-page pattern, not real product use.</p>
+    <div class="grid g2">
+      <div class="panel"><div class="ptitle">New users by platform</div><div class="chartbox sm"><canvas id="platDonut"></canvas></div></div>
+      <div class="panel"><div class="ptitle">Avg engagement time per active user</div><div class="chartbox sm"><canvas id="engBar"></canvas></div></div>
+    </div>
+    <div class="callout">Android shows the deepest sessions of all (38–46 min, 17–21 sessions/user) but a tiny base. <b>iOS drives 90.8% of all key events</b> (Android 8.9%, web 0.3%). The opportunity: convert high-intent web visitors into installs, and grow the small-but-loyal Android segment.</div>
+  </section>
+
+  <!-- 04 GEOGRAPHY & DEVICES -->
+  <section class="section">
+    <span class="kicker">04 · Geography &amp; Devices</span>
+    <div class="sec-h">An almost entirely UAE, almost entirely iPhone audience</div>
+    <div class="grid g2">
+      <div class="panel"><div class="ptitle">Active users by country</div><div class="chartbox sm"><canvas id="geoBar"></canvas></div>
+        <p class="sec-sub" style="margin:14px 0 0">The UAE accounts for <b style="color:#000">~94%</b> of active users (33K of 35.2K). All other countries combined are under 2.5K — a long tail of expatriate or travelling users, not real secondary markets.</p>
+      </div>
+      <div class="panel"><div class="ptitle">Active users by device model</div><div class="chartbox sm"><canvas id="devBar"></canvas></div>
+        <p class="sec-sub" style="margin:14px 0 0">The base is overwhelmingly <b style="color:#000">iPhone</b>, skewing to recent premium models (15 / 14 Pro Max). QA, design and performance budgets should prioritise current high-end iOS hardware.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 EVENTS & SCREENS -->
+  <section class="section">
+    <span class="kicker">05 · Events &amp; Screens</span>
+    <div class="sec-h">Where attention and actions land</div>
+    <div class="grid g2">
+      <div class="panel"><div class="ptitle">Top events by count</div><div class="chartbox"><canvas id="evtBar"></canvas></div></div>
+      <div class="panel"><div class="ptitle">Top screens by views</div><div class="chartbox"><canvas id="screenBar"></canvas></div></div>
+    </div>
+    <p class="sec-sub" style="margin-top:16px"><b style="color:#000">Impressions (4.4M)</b> dominate the event stream, followed by screen views and user engagement. The main iOS controller (1.6M views) and Android main activity (614K) carry the experience, while payment screens (PaymentVC 55K, Apple Pay auth 27K) confirm a working checkout path. Notifications (receive 157K, open 24K) show push is active but open rates are modest.</p>
+  </section>
+
+  <!-- 06 CONVERSION & ORDERS -->
+  <section class="section">
+    <span class="kicker">06 · Conversion &amp; Orders</span>
+    <div class="sec-h">Established users drive the orders — new users barely convert</div>
+    <div class="grid g3" style="margin-bottom:18px">
+      <div class="kpi"><div class="lab">Order events</div><div class="val">28,847</div><div class="vsub">key conversion event</div></div>
+      <div class="kpi"><div class="lab">Ordering users</div><div class="val">8,427</div><div class="vsub">22.8% of all event users</div></div>
+      <div class="kpi"><div class="lab">Orders per user</div><div class="val">3.42</div><div class="vsub">~0.7/user per month — low for the category</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="panel"><div class="ptitle">Order events — established vs new users</div><div class="chartbox"><canvas id="userTypeDonut"></canvas></div></div>
+      <div class="panel"><div class="ptitle">Order events by age group</div><div class="chartbox"><canvas id="ageBar"></canvas></div></div>
+    </div>
+
+    <div class="tbl" style="margin-top:18px">
+      <table>
+        <thead><tr><th>User type (on order event)</th><th class="num">Order events</th><th class="num">Share</th><th class="num">Ordering users</th><th class="num">Orders / user</th><th class="num">Events / session</th></tr></thead>
+        <tbody>
+          <tr><td>Established (returning)</td><td class="num">26,735</td><td class="num">92.7%</td><td class="num">7,198</td><td class="num">3.71</td><td class="num">1.07</td></tr>
+          <tr><td>New</td><td class="num">2,112</td><td class="num">7.3%</td><td class="num">1,824</td><td class="num">1.16</td><td class="num">1.06</td></tr>
+          <tr><td><b>Total</b></td><td class="num"><b>28,847</b></td><td class="num"><b>100%</b></td><td class="num"><b>8,427</b></td><td class="num"><b>3.42</b></td><td class="num"><b>1.06</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout"><b>Established (returning) users place ~93% of all orders.</b> Of 28,847 orders, <b>26,735 (92.7%)</b> come from established users and only <b>2,112 (7.3%)</b> from new users. The gap is repeat behaviour: an established ordering user places <b>3.71 orders</b>, a new one just <b>1.16</b>. The first order rarely happens on day one — value compounds only after a user returns. The upstream leak remains the ~29,531 who installed and never ordered. Of orders with known age, <b>25–34 (20%)</b> and <b>35–44 (12%)</b> are the core cohorts; 62% have no age signal. <em>(User counts for new + established sum above 8,427 because a user can be new early in the period and established later.)</em></div>
+
+  </section>
+
+  <!-- 07 PAID PLATFORMS -->
+  <section class="section">
+    <span class="kicker">07 · Paid Platforms — Installs &amp; Purchases</span>
+    <div class="sec-h">Snapchat punches far above its install volume on purchases</div>
+    <p class="sec-sub">Installs and purchases attributed to each paid platform. The standout: Snapchat brings the fewest installs but the most purchases — a sign its value is re-engaging existing users, not acquiring new ones. (Apple Search Ads shows installs only.)</p>
+
+    <div class="panel"><div class="ptitle">Installs vs purchases by platform</div><div class="chartbox tall"><canvas id="platPerf"></canvas></div></div>
+
+    <div class="tbl" style="margin-top:18px">
+      <table>
+        <thead><tr><th>Platform</th><th class="num">Installs</th><th class="num">Purchases</th><th class="num">Purchases / install</th></tr></thead>
+        <tbody>
+          <tr><td>Snapchat</td><td class="num">403</td><td class="num">3,273</td><td class="num">8.12×</td></tr>
+          <tr><td>TikTok</td><td class="num">2,734</td><td class="num">1,647</td><td class="num">0.60×</td></tr>
+          <tr><td>Google</td><td class="num">2,384</td><td class="num">1,286</td><td class="num">0.54×</td></tr>
+          <tr><td>Meta</td><td class="num">910</td><td class="num">368</td><td class="num">0.40×</td></tr>
+          <tr><td>Apple Search Ads</td><td class="num">2,972</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td><b>Total</b></td><td class="num"><b>9,403</b></td><td class="num"><b>6,574</b></td><td class="num"><b>—</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout"><b>Read this by intent, not just volume.</b> <b>Apple Search Ads</b> is the biggest install driver (2,972) — high-intent search installs. <b>Snapchat</b> brings only 403 installs but 3,273 purchases (8.1× per install), so its purchases come from users it re-engages rather than newly installs. <b>TikTok</b> and <b>Google</b> are balanced acquirers (~0.5–0.6 purchases per install). <b>Meta</b> is the least efficient on purchases (0.40×). Implication: keep Apple / Google / TikTok working for installs, lean on Snapchat for purchases &amp; re-engagement, and review Meta's targeting. <em>(Purchases-per-install can exceed 1 because a platform is credited with purchases from users it re-engaged, not only those it first installed. Apple purchases not provided.)</em></div>
+  </section>
+
+  <!-- 08 RETENTION -->
+  <section class="section">
+    <span class="kicker">08 · Retention</span>
+    <div class="sec-h">A steep early drop, then a stable floor</div>
+    <div class="panel"><div class="chartbox tall"><canvas id="retLine"></canvas></div></div>
+    <p class="sec-sub" style="margin-top:16px"><b style="color:#000">The drop looks scary, but it's normal for apps.</b> Almost every app loses most of its users in the first week — what matters is how Chillapp compares to the average. Here are our numbers next to the app benchmark:</p>
+
+    <div class="tbl">
+      <table>
+        <thead><tr><th>When (after install)</th><th class="num">Chillapp</th><th class="num">App benchmark (avg)</th><th>How we compare</th></tr></thead>
+        <tbody>
+          <tr><td>After 1 day</td><td class="num">—</td><td class="num">~22–24%</td><td>The "25%" people quote is this <b>Day-1</b> number</td></tr>
+          <tr><td>After 1 week</td><td class="num">13.2%</td><td class="num">~10–15%</td><td><span class="pill p-solid">In line — about average</span></td></tr>
+          <tr><td>After ~5 weeks</td><td class="num">7.6%</td><td class="num">~2–4% (day 30)</td><td><span class="pill p-solid">Above benchmark</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout"><b>In plain terms:</b> according to App benchmark data (Business of Apps, 2026), Chillapp's retention is <b>around the market average — and above average after a month</b>. The "13% vs 25%" worry is a mismatch: <b>25% is Day-1, 13.2% is Week-1</b>. The real gap to fix isn't churn — it's <b>activation</b>: getting installs to a first order (the 29,531 who never ordered).</div>
+  </section>
+
+  <!-- 08 AUDIENCES & APP HEALTH -->
+  <section class="section">
+    <span class="kicker">09 · Audiences &amp; App Health</span>
+    <div class="sec-h">Big top-of-funnel, healthy iOS, watch the carservice build</div>
+    <div class="grid g2">
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Audience</th><th class="num">Users</th><th class="num">Change</th></tr></thead>
+          <tbody>
+            <tr><td>All users</td><td class="num">36,897</td><td class="num"><span class="pill p-solid">▲ 12.7%</span></td></tr>
+            <tr><td>New User (audience, cumulative)</td><td class="num">33,611</td><td class="num"><span class="pill p-solid">▲ 12.7%</span></td></tr>
+            <tr><td>Installed, never ordered (cumulative)</td><td class="num">29,531</td><td class="num"><span class="pill p-mid">▲ 20.4%</span></td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:11.5px;color:var(--soft);padding:10px 14px 12px;margin:0;border-top:1px solid var(--line)">Cumulative audience totals built up since each audience was created (2021–2025) — <b style="color:var(--mut)">not Jan–May figures</b>.</p>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>App build</th><th class="num">Crash-free</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Chill app (iOS) v1.3.80</td><td class="num">99.9%</td><td><span class="pill p-solid">Successful</span></td></tr>
+            <tr><td>Chill carservice v11.12</td><td class="num">98.5%</td><td><span class="pill p-mid">In progress</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="callout">The "installed but never ordered" pool grows <b>faster (+20.4%)</b> than the overall base (+12.7%) — the activation gap is widening. Stability covers <b>two separate apps</b> (not iOS only): the iOS Chill app (99.9% crash-free) and the Chill carservice app (98.5%, −1.4% MoM during the v11.12 rollout) — instability in the order app directly threatens orders. Daily actives sit at ~11K (30-day) / 4.9K (7-day) / 1.1K (1-day). <em>Note: these are <b>cumulative, all-platform</b> audience sizes (counted since each audience was created — "Installed, never ordered" since May 2025), <b>not Jan–May figures</b>; the "New User" audience (33,611) is cumulative membership, distinct from the 18,818 new users in this period.</em></div>
+  </section>
+
+  <!-- 09 INSIGHTS -->
+  <section class="section">
+    <span class="kicker">10 · Insights</span>
+    <div class="sec-h">What the numbers say that the dashboard doesn't</div>
+    <div class="tbl" style="padding:6px 22px">
+      <div class="insight"><div class="inum">1</div><div><h4>A UAE, iPhone, mobile-first product — full stop.</h4><p>94% UAE, ~86% iOS active users, premium iPhone hardware. Every product, QA and growth decision should treat this as the design target rather than chasing breadth.</p></div></div>
+      <div class="insight"><div class="inum">2</div><div><h4>Web is an acquisition funnel, not a usage surface.</h4><p>It pulls a third of new users at 19-second, single-session visits. Fine if its job is to drive installs — but measure it on install hand-off, not engagement, and make the app-download CTA relentless.</p></div></div>
+      <div class="insight"><div class="inum">3</div><div><h4>Activation, not acquisition, is the ceiling on growth.</h4><p>Acquisition is healthy (+12.7%) and the engaged core is loyal (3.4 orders/user). But 13.2% week-1 retention and a 29,531 never-ordered pool growing at +20% mean most value leaks before the first order.</p></div></div>
+      <div class="insight"><div class="inum">4</div><div><h4>The first order is a re-engagement event, not a first-session one.</h4><p>Established users place 92.7% of orders (26,735) at 3.71× each; new users place just 7.3% (2,112) at 1.16× each. New users install and mostly leave before ordering — value compounds only once they return. Win-back and onboarding-to-first-order are the highest-leverage levers.</p></div></div>
+      <div class="insight"><div class="inum">5</div><div><h4>Carservice stability is a quiet risk to revenue.</h4><p>The order path lives in the carservice app, whose crash-free rate dipped −1.4% during an in-progress release. A stability regression here converts directly into lost orders.</p></div></div>
+    </div>
+  </section>
+
+  <!-- 10 RECOMMENDATIONS -->
+  <section class="section">
+    <span class="kicker">11 · Recommendations</span>
+    <div class="sec-h">Prioritised by impact and effort</div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Recommendation</th><th>Why (from the data)</th><th>Impact</th><th>Effort</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td><b>Segment B</b> — activate the never-ordered pool: push + a <b>promo code valid for 3 orders</b></td><td>29,531 installed but never ordered (+20.4%) — a promo good for 3 uses drives the first order <em>and</em> builds the repeat habit toward "established" (3.71×)</td><td><span class="pill p-solid">High</span></td><td><span class="pill p-mid">Med</span></td><td><b>Immediate</b></td></tr>
+          <tr><td><b>Segment A</b> — lift order frequency (subscriptions / scheduled-wash + reminders)</td><td>Orderers average just 3.42 in 5 months (~0.7/month) vs 2–3×/month potential — a frequency gap, not trust</td><td><span class="pill p-solid">High</span></td><td><span class="pill p-mid">Med</span></td><td>Next sprint</td></tr>
+          <tr><td>Shift paid campaigns to in-app action (purchase) objectives</td><td>Installs are tracked (2.38K) but new users barely order — optimise toward in-app purchase events, not just installs/first-open</td><td><span class="pill p-solid">High</span></td><td><span class="pill p-mid">Med</span></td><td><b>Immediate</b></td></tr>
+          <tr><td>Rebuild first-run onboarding around a fast first order</td><td>Week-1 retention only 13.2%; the first order requires a return today</td><td><span class="pill p-solid">High</span></td><td><span class="pill p-out">High</span></td><td>Next sprint</td></tr>
+          <tr><td>Stabilise Chill carservice v11.12 before full rollout</td><td>Crash-free −1.4% MoM on the order app</td><td><span class="pill p-solid">High</span></td><td><span class="pill p-mid">Med</span></td><td>Next sprint</td></tr>
+          <tr><td>Measure web → install, then define what the <a href="https://chillapp.onelink.me/AdVJ/hddtzti4" target="_blank" style="color:#0a0a0a;text-decoration:underline">OneLink landing page</a> needs</td><td>Web = ~a third of new users at 19s — that may already be a store hand-off, not a bounce. Measure click→install before assuming a fix, then spec the landing page to convert</td><td><span class="pill p-mid">Med</span></td><td><span class="pill p-mid">Med</span></td><td>Next sprint</td></tr>
+          <tr><td>Capture age/identity signal at signup</td><td>62% of orders have unknown age — limits targeting</td><td><span class="pill p-mid">Med</span></td><td><span class="pill p-mid">Low</span></td><td>Next quarter</td></tr>
+          <tr><td>Instrument order/revenue value in GA &amp; Firebase</td><td>Order value isn't passed to analytics — no ROAS, LTV or CAC today</td><td><span class="pill p-mid">Med</span></td><td><span class="pill p-mid">Low</span></td><td>Next quarter</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 11 NEXT-PERIOD FOCUS -->
+  <section class="section">
+    <span class="kicker">12 · Next-Period Focus</span>
+    <div class="sec-h">Two priorities for June–August 2026</div>
+    <div class="grid g2">
+      <div class="prio"><div class="pn">Priority 1</div><h4>Drive first-order activation for new installs</h4><p>Onboarding + first-order incentive &amp; push. Target: more installs reaching a first order in week 1.</p></div>
+      <div class="prio"><div class="pn">Priority 2</div><h4>Activate the dormant pool</h4><p>Convert a slice of the 29,531 never-ordered users. Target: 2,000 first orders from re-engagement.</p></div>
+    </div>
+    <div class="callout" style="margin-top:20px"><b>Suggested experiments:</b> (1) A/B test a first-order incentive in onboarding; (2) test push send-time and copy to lift notification open rate; (3) test a web → app-install interstitial against the current web experience.</div>
+  </section>
+
+  <div class="foot">
+    <p><b>Data &amp; method.</b> All figures sourced from Google Analytics 4 and Firebase dashboards for Chillapp, custom range Jan 1 – May 31, 2026, as captured in the provided insight screenshots. Platform "% of total" for active users can exceed 100% because GA counts a user in every platform they used; new-user shares are deduplicated. Age "unknown" reflects users without a demographic signal. Revenue, ad-value and the Purchasers audience were excluded from this report because order value is not passed to analytics (they returned dh0.00 / &lt;10 users) — a tracking gap, not real figures. The "New User" audience (33,611) is cumulative membership, distinct from the 18,818 new users in this period. "New" / "established" on the order event are GA's user-state classifications — a user can be new early in the window and established later, so the two ordering-user counts (1,824 + 7,198) sum above the 8,427 total. Retention is device-based cohort data.</p>
+    <p style="margin-top:10px">Prepared by APPSTAIRS · Chill App Performance Report · generated June 3, 2026.</p>
+  </div>
+</div>
+
+<script>
+Chart.defaults.color = '#6b6b6b';
+Chart.defaults.font.family = "'Archivo', sans-serif";
+Chart.defaults.font.size = 12;
+const GRID='#ededed';
+const K='#0a0a0a', D='#3a3a3a', M='#6e6e6e', L='#9e9e9e', XL='#c9c9c9', XXL='#e3e3e3';
+const noGrid={grid:{display:false},border:{color:'#ccc'}};
+const yGrid={grid:{color:GRID},border:{display:false}};
+
+new Chart(platDonut,{type:'doughnut',data:{
+  labels:['iOS','Web','Android'],
+  datasets:[{data:[51.4,35.3,13.3],backgroundColor:[K,M,XL],borderColor:'#fff',borderWidth:3}]},
+  options:{plugins:{legend:{position:'bottom'}},cutout:'62%'}});
+
+new Chart(engBar,{type:'bar',data:{
+  labels:['Android 25-34','Android(other)','Android 35-44','iOS(main)','iOS 25-34','iOS 35-44','iOS 18-24','Web'],
+  datasets:[{label:'Minutes',data:[46.3,41.3,38.4,8.82,8.07,7.17,5.67,0.32],
+    backgroundColor:[K,D,D,M,M,M,L,XL]}]},
+  options:{indexAxis:'y',plugins:{legend:{display:false}},
+    scales:{x:{...yGrid,title:{display:true,text:'avg minutes / active user'}},y:noGrid}}});
+
+new Chart(geoBar,{type:'bar',data:{
+  labels:['UAE','USA','India','China','Saudi Arabia','Singapore','Germany'],
+  datasets:[{label:'Active users',data:[33000,567,299,267,229,213,196],
+    backgroundColor:[K,M,M,M,M,M,M]}]},
+  options:{plugins:{legend:{display:false}},scales:{x:noGrid,y:{...yGrid,type:'logarithmic'}}}});
+
+new Chart(devBar,{type:'bar',data:{
+  labels:['iPhone','15 Pro Max','14 Pro Max','15 Pro','13 Pro Max','14 Pro','12 Pro Max'],
+  datasets:[{label:'Active users',data:[14000,3100,1600,1400,1100,848,579],
+    backgroundColor:[K,D,M,M,L,L,L]}]},
+  options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:yGrid,y:noGrid}}});
+
+new Chart(evtBar,{type:'bar',data:{
+  labels:['impressions','screen_view','user_engagement','session_start','notification_receive','chill_first','featuredClicks'],
+  datasets:[{label:'Events (millions)',data:[4.4,2.4,1.8,0.571,0.157,0.135,0.085],
+    backgroundColor:[K,D,D,M,L,L,XL]}]},
+  options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{...yGrid,title:{display:true,text:'count (millions)'}},y:noGrid}}});
+
+new Chart(screenBar,{type:'bar',data:{
+  labels:['UIViewController','MainActivity','PaymentVC','RCTModalHost','ApplePay auth','RNSScreen','RCTAlert'],
+  datasets:[{label:'Views (thousands)',data:[1600,614,55,43,27,22,19],
+    backgroundColor:[K,D,M,M,L,L,XL]}]},
+  options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{...yGrid,type:'logarithmic',title:{display:true,text:'views (thousands, log)'}},y:noGrid}}});
+
+new Chart(platPerf,{type:'bar',data:{
+  labels:['Snapchat','TikTok','Google','Meta','Apple Search Ads'],
+  datasets:[
+    {label:'Installs',data:[403,2734,2384,910,2972],backgroundColor:M},
+    {label:'Purchases',data:[3273,1647,1286,368,null],backgroundColor:K}
+  ]},
+  options:{plugins:{legend:{position:'bottom'},
+    tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.parsed.y==null?'n/a':c.parsed.y.toLocaleString())}}},
+    scales:{x:noGrid,y:{...yGrid,title:{display:true,text:'count'}}}}});
+
+new Chart(userTypeDonut,{type:'doughnut',data:{
+  labels:['Established · 26,735 (92.7%)','New · 2,112 (7.3%)'],
+  datasets:[{data:[26735,2112],backgroundColor:[K,XL],borderColor:'#fff',borderWidth:3}]},
+  options:{plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.label}}},cutout:'60%'}});
+
+new Chart(ageBar,{type:'bar',data:{
+  labels:['unknown','25-34','35-44','18-24','45-54','55-64','65+'],
+  datasets:[{label:'Order events',data:[18059,5847,3420,963,391,115,52],
+    backgroundColor:[XL,K,D,M,L,L,L]}]},
+  options:{plugins:{legend:{display:false}},scales:{x:noGrid,y:yGrid}}});
+
+new Chart(retLine,{type:'line',data:{
+  labels:['Week 0','Week 1','Week 2','Week 3','Week 4','Week 5'],
+  datasets:[{label:'% of cohort retained',data:[100,13.2,9.0,8.9,9.1,7.6],
+    borderColor:K,backgroundColor:'rgba(10,10,10,.08)',fill:true,tension:.3,
+    pointBackgroundColor:K,pointRadius:5}]},
+  options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+'% retained'}}},
+    scales:{x:noGrid,y:{...yGrid,suggestedMax:100,title:{display:true,text:'% retained'}}}}});
+</script>
+</body>
+</html>
